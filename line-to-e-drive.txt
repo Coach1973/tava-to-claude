@@ -1,0 +1,52 @@
+# LINE 資料搬到 E 槽（不佔 C 槽）— Windows 10 照做版
+# 給：IBM 夥伴與他的 AI。來源：大樹教練聯想筆電「現在正在用、驗證過」的做法（2026-12-02 查證現況）
+#
+# 【白話原理】LINE 程式本體（bin）留在 C 槽；會一直變大的「聊天資料 Data」和「暫存圖片 Cache」，
+# 真身放 E 槽，C 槽原位置放一個「捷徑資料夾」(junction)。LINE 以為還在 C 槽，其實寫到 E 槽。
+# 【為什麼只搬 Data 與 Cache】整個 LINE 資料夾一起搬，程式本體會因路徑驗證打不開（聯想機 2026-06 踩過）。
+# 【沒有 E 槽】把 $DST 換成有空間的碟，例如 D:\LINE-Data-Root，其餘不變。
+# 【做之前】① LINE 先能正常開、已登入、對話看得到（壞的搬了還是壞的）
+#           ② 手機先在 LINE 設定→聊天→備份 做一次
+#           ③ 完整結束 LINE（工作列右下角圖示右鍵→結束）。一般使用者 PowerShell 即可，不需系統管理員。
+
+$ErrorActionPreference = 'Stop'
+$LOCAL = "$env:LOCALAPPDATA\LINE"        # C:\Users\<你>\AppData\Local\LINE
+$DST   = "E:\LINE-Data-Root"             # 真身放這裡
+Get-Process LINE -ErrorAction SilentlyContinue | Stop-Process -Force
+New-Item -ItemType Directory -Force -Path $DST | Out-Null
+
+foreach ($name in 'Data','Cache') {
+    $src  = Join-Path $LOCAL $name
+    $dst  = Join-Path $DST   $name
+    $item = Get-Item $src -Force -ErrorAction SilentlyContinue
+    if ($item -and $item.LinkType -eq 'Junction') { Write-Host "$name 已經是捷徑，略過"; continue }
+    New-Item -ItemType Directory -Force -Path $dst | Out-Null
+    if ($item) {
+        # 1. 複製（不是搬）。/XJ＝不跟進巢狀捷徑，數字才會跟下面核對一致
+        robocopy $src $dst /E /XJ /COPY:DAT /DCOPY:T /R:2 /W:2 /NFL /NDL /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "$name 複製失敗（代碼 $LASTEXITCODE），停手，不要繼續" }
+        # 2. 核對檔案數與總大小一致
+        $a = Get-ChildItem $src -Recurse -File -Force | Measure-Object Length -Sum
+        $b = Get-ChildItem $dst -Recurse -File -Force | Measure-Object Length -Sum
+        if ($a.Count -ne $b.Count -or $a.Sum -ne $b.Sum) { throw "$name 複製後數量/大小對不上，停手" }
+        # 3. 原資料夾改名備份（只改名、不清除！LINE 正常用滿 7 天再處理）
+        Rename-Item $src ("$name.bak.beforejunction." + (Get-Date -f yyyyMMdd-HHmm))
+    }
+    # 4. 建立捷徑 C → E
+    cmd /c mklink /J "`"$src`"" "`"$dst`"" | Out-Null
+}
+
+# 5. 驗證：兩個都要顯示 Junction 與 E 槽目標
+Get-Item "$LOCAL\Data","$LOCAL\Cache" -Force | Format-Table FullName,LinkType,Target -AutoSize
+# 6. 開 LINE：不用重新登入、對話列表與歷史訊息、照片預覽都在、傳一則訊息收得到 → 成功。
+#    任一不對 → 結束 LINE，把捷徑資料夾移除（用 (Get-Item "路徑").Delete()，只拿掉捷徑，真身不動），
+#    再把 .bak.beforejunction.* 改回原名，重開 LINE。
+
+# ── 之後常見狀況 ──
+# A. Windows 更新／系統還原／清理工具把捷徑弄掉 → LINE 打不開或像新安裝。E 槽真身還在：
+#      先結束 LINE；若 C 槽出現新的空 Data／Cache，改名成 .bak（不要清掉），再執行：
+#      cmd /c mklink /J "%LOCALAPPDATA%\LINE\Data"  "E:\LINE-Data-Root\Data"
+#      cmd /c mklink /J "%LOCALAPPDATA%\LINE\Cache" "E:\LINE-Data-Root\Cache"
+# B. 不要對捷徑用遞迴強制刪除（會連 E 槽真身一起刪）。移除捷徑只用 (Get-Item "路徑").Delete()
+# C. 這是「省 C 槽空間」，不等於備份；聊天備份請用 LINE 自己的備份功能。
+# D. .bak.beforejunction.* 觀察 7 天一切正常，再請人確認後處理，不要當天動。
