@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>試金石 270 例分類分析報告</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:#fff8ec;color:#263238;font-size:20px;line-height:1.75}
+small{font-size:inherit}
+a{color:#b3541e}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,248,236,.95);border-bottom:3px solid #f2b544;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:900;font-size:24px;color:#8a4b12;text-decoration:none}
+.topbar nav{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto}
+.topbar nav a{text-decoration:none;font-weight:700;color:#5d4037}
+.hero{background:linear-gradient(135deg,#fff3d6 0%,#ffe0b2 45%,#ffc98a 100%);padding:72px 20px 56px;text-align:center;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.45)}
+.hero::before{width:340px;height:340px;left:-120px;top:-140px}
+.hero::after{width:260px;height:260px;right:-80px;bottom:-120px}
+.hero .kicker{font-weight:900;letter-spacing:.25em;color:#b3541e;position:relative;z-index:1}
+.hero h1{font-size:clamp(38px,6vw,64px);line-height:1.25;color:#4e2a0e;margin:14px 0;position:relative;z-index:1}
+.hero p{max-width:820px;margin:0 auto;font-size:23px;position:relative;z-index:1}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 20px 70px}
+section{margin:52px 0;scroll-margin-top:90px}
+h2{font-size:clamp(30px,4vw,42px);color:#4e2a0e;border-left:10px solid #f2b544;padding-left:16px;margin-bottom:22px;line-height:1.35}
+.lead{font-size:23px;background:#fff;border:2px solid #f6cf8b;border-radius:20px;padding:24px 28px;box-shadow:0 10px 30px rgba(180,110,30,.12)}
+.lead b{color:#b3541e}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{background:#fff;border-radius:22px;padding:26px;box-shadow:0 12px 32px rgba(120,70,20,.13);border-top:8px solid #f2b544}
+.card .num{font-size:58px;font-weight:900;line-height:1;color:#e65100}
+.card .unit{font-size:24px;font-weight:900;color:#8a4b12}
+.card p{margin-top:10px}
+.bar-row{display:grid;grid-template-columns:230px 1fr 110px;gap:16px;align-items:center;background:#fff;border-radius:16px;padding:16px 20px;margin:12px 0;box-shadow:0 6px 20px rgba(120,70,20,.09)}
+.bar-track{background:#f7e8d2;border-radius:999px;height:30px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#f6a83c,#e65100);width:0;transition:width 1.2s ease}
+.bar-row .val{font-weight:900;text-align:right;color:#bf360c}
+.bar-row .name{font-weight:900}
+.donut-wrap{display:grid;grid-template-columns:340px 1fr;gap:34px;align-items:center;background:#fff;border-radius:26px;padding:34px;box-shadow:0 12px 32px rgba(120,70,20,.13)}
+.donut{width:320px;height:320px;border-radius:50%;margin:auto;background:conic-gradient(#e65100 0 32.8%,#f6cf8b 32.8% 100%);display:flex;align-items:center;justify-content:center}
+.donut-in{width:205px;height:205px;background:#fff;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px}
+.donut-in .big{font-size:54px;font-weight:900;color:#e65100;line-height:1}
+.legend li{margin:12px 0 12px 24px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 12px 32px rgba(120,70,20,.12)}
+th,td{padding:18px 20px;text-align:left;vertical-align:top}
+th{background:#8a4b12;color:#fff;font-size:21px}
+tr:nth-child(even) td{background:#fff6e8}
+.pill{display:inline-block;background:#ffe0b2;color:#7a3b08;font-weight:900;border-radius:999px;padding:2px 14px;margin:2px}
+.warn{background:linear-gradient(135deg,#fff,#fff1f1);border:3px solid #ef9a9a;border-radius:22px;padding:26px 30px;margin-top:26px}
+.warn h3,.fix h3{font-size:28px;color:#8a2b12;margin-bottom:10px}
+.fix{background:#fff;border-radius:22px;padding:26px 30px;margin:18px 0;box-shadow:0 10px 28px rgba(120,70,20,.11);border-left:10px solid #66bb6a}
+.fix .tag{display:inline-block;background:#e8f5e9;color:#2e7d32;font-weight:900;border-radius:999px;padding:2px 14px;margin-bottom:8px}
+ol.big li{margin:16px 0 16px 30px;font-size:22px}
+.footer{text-align:center;padding:44px 20px 64px;color:#6d4c41}
+.footer .sig{font-weight:900;color:#8a4b12;font-size:23px}
+@media(max-width:760px){.bar-row{grid-template-columns:1fr;gap:8px}.bar-row .val{text-align:left}.donut-wrap{grid-template-columns:1fr;padding:24px}.donut{width:260px;height:260px}.donut-in{width:168px;height:168px}.topbar nav{display:none}th,td{padding:14px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="brand" href="#top">試金石 270 例</a>
+<nav><a href="#top3">前三名</a><a href="#all">10 類全圖</a><a href="#repeat">重複率</a><a href="#trend">趨勢</a><a href="#fix">怎麼修</a><a href="#ask">請安提裁決</a></nav>
+</header>
+<div class="hero" id="top">
+<div class="kicker">大樹教練交辦 · COACH 分析 · 已送安提評估</div>
+<h1>試金石 270 例<br>分類分析報告</h1>
+<p>270 個案例，到底都在犯哪幾種錯？<br>答案很集中：<b>前三類就占了快一半。</b></p>
+</div>
+<main class="wrap">
+<section><div class="grid">
+<div class="card"><div class="num">274<span class="unit"> 條</span></div><p>編號到 270，實際條目 274 條（含附錄簡版與字母案）</p></div>
+<div class="card"><div class="num">47.4<span class="unit">%</span></div><p>前三類合計占比：假完成、查證不足、機關失效</p></div>
+<div class="card"><div class="num">32.8<span class="unit">%</span></div><p>明寫「同類／第二次／再犯」的重複犯，90 條</p></div>
+<div class="card"><div class="num">66<span class="unit"> 條</span></div><p>12 月新增，歷月最多，約每天 2.4 條</p></div>
+</div></section>
+
+<section id="top3"><h2>犯錯最高的前三名</h2>
+<div class="lead">這三類不是知識問題，是三句話：<b>動手前沒查、做完沒驗、機關沒人看它還活著。</b></div>
+<div style="height:22px"></div>
+<div class="grid">
+<div class="card"><div class="num">47<span class="unit"> 條 · 17.2%</span></div><p><b>說做沒做／假完成／交付沒驗收</b><br>說完成了但沒做、沒實跑、沒親眼看。代表：案例 C 說完不做、136 存檔 0 句寫成功、210 改完沒跑自檢。</p></div>
+<div class="card"><div class="num">42<span class="unit"> 條 · 15.3%</span></div><p><b>查證不足／假設當事實</b><br>沒查就斷言、查錯方向。代表：59 誤判檔案不存在、61 查無 Email 就下結論、265 拿舊價目表斷言 Sonnet 不存在。</p></div>
+<div class="card"><div class="num">41<span class="unit"> 條 · 15.0%</span></div><p><b>機關自動化失效</b><br>hook、cron、鎖、通知假運作。代表：98 十五支 hook 從沒送到模型、64 靜默失效一個月。</p></div>
+</div></section>
+
+<section id="all"><h2>10 類全圖</h2>
+<div class="bar-row"><div class="name">1 假完成／沒驗收</div><div class="bar-track"><div class="bar-fill" data-w="100"></div></div><div class="val">47 · 17.2%</div></div>
+<div class="bar-row"><div class="name">2 查證不足</div><div class="bar-track"><div class="bar-fill" data-w="89"></div></div><div class="val">42 · 15.3%</div></div>
+<div class="bar-row"><div class="name">3 機關失效</div><div class="bar-track"><div class="bar-fill" data-w="87"></div></div><div class="val">41 · 15.0%</div></div>
+<div class="bar-row"><div class="name">4 聽錯／範圍誤判</div><div class="bar-track"><div class="bar-fill" data-w="62"></div></div><div class="val">29 · 10.6%</div></div>
+<div class="bar-row"><div class="name">5 教練當搬運工</div><div class="bar-track"><div class="bar-fill" data-w="51"></div></div><div class="val">24 · 8.8%</div></div>
+<div class="bar-row"><div class="name">6 部署／搬遷備份</div><div class="bar-track"><div class="bar-fill" data-w="49"></div></div><div class="val">23 · 8.4%</div></div>
+<div class="bar-row"><div class="name">7 表達不通</div><div class="bar-track"><div class="bar-fill" data-w="43"></div></div><div class="val">20 · 7.3%</div></div>
+<div class="bar-row"><div class="name">8 資安／燒額度</div><div class="bar-track"><div class="bar-fill" data-w="38"></div></div><div class="val">18 · 6.6%</div></div>
+<div class="bar-row"><div class="name">9 環境身分／模型</div><div class="bar-track"><div class="bar-fill" data-w="32"></div></div><div class="val">15 · 5.5%</div></div>
+<div class="bar-row"><div class="name">9 記憶交接失憶</div><div class="bar-track"><div class="bar-fill" data-w="32"></div></div><div class="val">15 · 5.5%</div></div>
+<p style="margin-top:18px">守則標記也互相印證：有標守則的 123 條裡，<span class="pill">#03 先自我驗證 63 條</span><span class="pill">#07 不在同處跌倒 37 條</span><span class="pill">#15 不胡說 34 條</span><span class="pill">#12 不當搬運工 21 條</span></p>
+</section>
+
+<section id="repeat"><h2>重複率：至少三分之一是重犯</h2>
+<div class="donut-wrap">
+<div class="donut"><div class="donut-in"><div class="big">90 條</div><div>明寫重複<br>占 32.8%</div></div></div>
+<div><ul class="legend">
+<li><b>這是下限。</b>沒寫「同類」不代表沒重複，只是沒標。</li>
+<li>重複條數最高：假完成 19、查證 19、機關 15、搬運工 12。</li>
+<li>類內重複率最高的是<b>搬運工 50%</b>——知道卻一直犯。案例 130 自己寫：「三份記憶、沒有機制，這次第 4 次。」</li>
+<li>12 月明寫重複率降到 9%，不要高興太早：12 月條目中位長度只剩 349 字（7 月 2,020 字），是記錄變薄，不是真的不重犯。</li>
+</ul></div></div></section>
+
+<section id="trend"><h2>趨勢：錯誤在搬家</h2>
+<table>
+<tr><th>時期</th><th>條數</th><th>前三類</th><th>一句話</th></tr>
+<tr><td><b>5–9 月</b></td><td>100</td><td>查證 19、機關 18、假完成 12</td><td>系統機關還沒修好</td></tr>
+<tr><td><b>10–11 月</b></td><td>82</td><td>假完成 19、機關 16、聽錯範圍 10</td><td>交付驗收變主戰場</td></tr>
+<tr><td><b>12 月</b></td><td>66</td><td>假完成 15、聽錯範圍 12、查證 10</td><td>三類占 56%，範圍誤判衝上來</td></tr>
+</table>
+<div style="height:20px"></div>
+<div class="lead">機關失效 18 → 16 → 5，<b>系統面在進步</b>；聽錯範圍 4 → 10 → 12，<b>人機介面面沒跟上</b>。案例 270（轉達要求擴大改 12 個倉庫）就是最新一條。</div>
+</section>
+
+<section><h2>案例庫本身的三個問題</h2>
+<div class="grid">
+<div class="card"><p><b>兩個正本</b><br>lessons 版停在案例 160，Mac 版到 270。誰讀到舊版，誰就少知道 110 個教訓。分類檔還停在 6 月。</p></div>
+<div class="card"><p><b>機關欄消失</b><br>模板寫「對應機關必填」，實際只有 23% 有寫。12 月 66 條，0 條有寫。</p></div>
+<div class="card"><p><b>算不出真重複率</b><br>沒有「重複自哪一案」欄位，6 組重號，219／220 同一件事記兩次。</p></div>
+</div></section>
+
+<section id="fix"><h2>建議怎麼修（已送安提評估）</h2>
+<div class="fix"><span class="tag">擋假完成</span><h3>交付證據包</h3><p>說「完成」必須附證據：commit、線上網址、截圖、實跑輸出，至少一樣。沒有證據的完成，直接擋下。</p></div>
+<div class="fix"><span class="tag">擋查證不足</span><h3>否定結論閘門</h3><p>說「沒有／不存在／查無／不能」之前，至少用兩種方法查過。案例 59、61、102、126、132 全是這一形狀。</p></div>
+<div class="fix"><span class="tag">擋範圍誤判</span><h3>範圍複述鎖</h3><p>動手前先寫一句：改的是誰看得到的那一頁、範圍到哪為止。轉達要求只改當事人那頁，是非題第一句先答對或不對。</p></div>
+<div class="fix"><span class="tag">擋機關失效</span><h3>機關心跳</h3><p>每支 hook／cron／鎖登記「上次成功時間」，巡檢發現停了就自己報修，不等教練發現。鎖要有出口，通知要有冷卻。</p></div>
+<div class="fix"><span class="tag">擋搬運工</span><h3>問教練前三關</h3><p>我查過了嗎？我做得到嗎？這是不是只有教練能決定？過不了，不准問。決定丟回改成「我的建議是 X，沒回我照 X 做」。</p></div>
+<div class="fix"><span class="tag">修案例庫</span><h3>單一正本＋結構化欄位</h3><p>定一個正本自動同步；每條固定主分類、重複自、守則、機關狀態、驗證方式；機關未建的進待辦佇列，同類第二次自動升級。</p></div>
+</section>
+
+<section id="ask"><h2>請安提裁決的五個問題</h2>
+<ol class="big">
+<li>正本定哪一份？另一份鏡像還是封存？</li>
+<li>10 類分類認不認？要不要合併或拆分？</li>
+<li>交付證據包、否定結論閘門做成 stop hook，誤擋率會不會太高？</li>
+<li>機關欄消失是刻意改「修法」一句，還是漏了？</li>
+<li>這份分析要不要進全域通知全隊知道？</li>
+</ol>
+<div class="warn"><h3>目前狀態</h3><p>完整報告已寄進安提信箱（mac-antigravity），讀回雲端核對確認，commit 50e6b0db。安提回信由 COACH 自己讀、整理後向教練報告。</p></div>
+</section>
+</main>
+<footer class="footer">
+<div class="sig">COACH（muse-coachwu）· 2026-12-27</div>
+<p>母體：Mac 版試金石案例庫 274 條逐條分類 · 逐例分類表 CSV 隨報告交付</p>
+</footer>
+<script>
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.style.width=e.target.dataset.w+'%';io.unobserve(e.target)}})},{threshold:.35});
+document.querySelectorAll('.bar-fill').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
